@@ -34,6 +34,7 @@ function recordRemainingTotals(record) {
 export default function SettlementPage() {
   const { fetchMonthRecords, fetchPrices } = useLaundry()
   const { isLaundryOwner, activeBranch, branch } = useAuth()
+  const visibleItems = ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner)
   const [month, setMonth]       = useState(getCurrentYearMonth())
   const [laundryName, setLaundryName] = useState(() => localStorage.getItem('laundryName') || '')
   const [includeTax, setIncludeTax] = useState(() => localStorage.getItem('settlementIncludesTax') !== 'false')
@@ -70,7 +71,7 @@ export default function SettlementPage() {
   // Aggregate washed quantities
   // Price priority: prices table (current) → last seen ri.price in records (fallback)
   const agg = {}
-  ITEMS.forEach(item => { agg[item.id] = { ...item, totalWashed: 0, totalForTreatment: 0, price: 0 } })
+  visibleItems.forEach(item => { agg[item.id] = { ...item, totalWashed: 0, totalForTreatment: 0, price: 0 } })
   records.forEach(rec => {
     rec.record_items?.forEach(ri => {
       if (agg[ri.item_id]) {

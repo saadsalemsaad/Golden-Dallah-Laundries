@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react'
 import { ITEMS, SECTIONS } from '../lib/constants'
 import { useLaundry } from '../hooks/useLaundry'
+import { useAuth } from '../context/AuthContext'
 
 export default function PricesPage() {
   const { fetchPrices, savePrices, loading } = useLaundry()
+  const { isLaundryOwner } = useAuth()
+  const visibleItems = ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner)
   const [priceMap, setPriceMap] = useState({})
 
   useEffect(() => {
@@ -32,7 +35,7 @@ export default function PricesPage() {
       </div>
 
       {SECTIONS.map(sec => {
-        const sectionItems = ITEMS.filter(i => i.sec === sec.id)
+        const sectionItems = visibleItems.filter(i => i.sec === sec.id)
         if (!sectionItems.length) return null
 
         return (

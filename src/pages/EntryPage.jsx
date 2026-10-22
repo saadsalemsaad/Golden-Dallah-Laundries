@@ -26,8 +26,8 @@ function dayNameFromDate(value) {
   return ARABIC_DAYS[dateValue.getDay()]
 }
 
-function initRows(prices = {}, carry = {}, carryTreatment = {}) {
-  return ITEMS.map(item => ({
+function initRows(prices = {}, carry = {}, carryTreatment = {}, isLaundryOwner = false) {
+  return ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner).map(item => ({
     item_id:         item.id,
     ar:              item.ar,
     en:              item.en,
@@ -53,6 +53,7 @@ function hasRowActivity(row) {
 export default function EntryPage() {
   const { fetchRecord, fetchPrevRecord, fetchPrices, saveRecord, loading } = useLaundry()
   const { organization, activeBranch, isLaundryOwner } = useAuth()
+  const visibleItems = ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner)
   const location = useLocation()
 
   const [date, setDate]       = useState(today())
@@ -93,7 +94,7 @@ export default function EntryPage() {
       setClient(existing.client || '')
       setIsSaved(true)
       setSavedRecord(existing)
-      const loadedRows = ITEMS.map(item => {
+      const loadedRows = ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner).map(item => {
         const ri = existing.record_items.find(r => r.item_id === item.id) || {}
         return calcRow({
           item_id:         item.id,
@@ -112,7 +113,7 @@ export default function EntryPage() {
     } else {
       setIsSaved(false)
       setSavedRecord(null)
-      setRows(initRows(pm, carry, carryTreatment).map(calcRow))
+      setRows(initRows(pm, carry, carryTreatment, isLaundryOwner).map(calcRow))
     }
   }, [fetchRecord, fetchPrevRecord, fetchPrices])
 
@@ -263,7 +264,7 @@ export default function EntryPage() {
               className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="all">كل الأصناف</option>
               <option value="active">الأصناف التي عليها حركة فقط</option>
-              {ITEMS.map(item => (
+              {visibleItems.filter(item => rows.some(row => row.item_id === item.id)).map(item => (
                 <option key={item.id} value={item.id}>{item.ar} - {item.en}</option>
               ))}
             </select>
