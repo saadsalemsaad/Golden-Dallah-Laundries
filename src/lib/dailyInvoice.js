@@ -1,4 +1,4 @@
-import { ITEMS } from './constants'
+import { getAllItems } from './constants'
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -26,7 +26,7 @@ export function printDailyInvoice({ record, organizationName, customerName }) {
   const invoiceItems = (record.record_items || [])
     .filter(item => Number(item.washed || 0) > 0)
     .map(item => {
-      const itemDefinition = ITEMS.find(candidate => candidate.id === item.item_id)
+      const itemDefinition = getAllItems().find(candidate => candidate.id === item.item_id)
       const quantity = Number(item.washed || 0)
       const unitPrice = roundMoney(item.price || 0)
       const amount = roundMoney(quantity * unitPrice)

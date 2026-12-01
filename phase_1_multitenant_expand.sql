@@ -16,6 +16,7 @@ CREATE TABLE organizations (
   name       TEXT NOT NULL,
   slug       TEXT NOT NULL UNIQUE,
   status     TEXT NOT NULL DEFAULT 'active',
+  features   JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now(),
   
