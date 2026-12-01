@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useLaundry } from '../hooks/useLaundry'
 import { useAuth } from '../context/AuthContext'
-import { ITEMS, SECTIONS, ARABIC_MONTHS } from '../lib/constants'
+import { SECTIONS, ARABIC_MONTHS } from '../lib/constants'
+import { useItems } from '../context/ItemsContext'
 import { calculateRecordTotals } from '../lib/recordMath'
 import toast from 'react-hot-toast'
 
@@ -34,7 +35,7 @@ function recordRemainingTotals(record) {
 export default function SettlementPage() {
   const { fetchMonthRecords, fetchPrices } = useLaundry()
   const { isLaundryOwner, activeBranch, branch } = useAuth()
-  const visibleItems = ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner)
+  const { allItems: visibleItems } = useItems()
   const [month, setMonth]       = useState(getCurrentYearMonth())
   const [laundryName, setLaundryName] = useState(() => localStorage.getItem('laundryName') || '')
   const [includeTax, setIncludeTax] = useState(() => localStorage.getItem('settlementIncludesTax') !== 'false')

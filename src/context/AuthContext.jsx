@@ -15,6 +15,7 @@ export function AuthProvider({ children }) {
   const [branches, setBranches] = useState([])
   const [activeBranch, setActiveBranch] = useState(null)
   const [isLaundryOwner, setIsLaundryOwner] = useState(false)
+  const [features, setFeatures] = useState({})
   const lastResolvedSessionRef = useRef(null)
 
   const clearLaundryOwnerData = useCallback(() => {
@@ -24,6 +25,7 @@ export function AuthProvider({ children }) {
     setBranches([])
     setActiveBranch(null)
     setIsLaundryOwner(false)
+    setFeatures({})
   }, [])
 
   const fetchLaundryOwnerData = useCallback(async (userId) => {
@@ -56,6 +58,7 @@ export function AuthProvider({ children }) {
         setOrganization(membershipData.organizations)
         setOrganizationType(membershipData.organizations.type)
         setIsLaundryOwner(true)
+        setFeatures(membershipData.organizations.features || {})
 
         // Fetch branches
         const { data: branchesData, error: branchesError } = await supabase
@@ -78,10 +81,12 @@ export function AuthProvider({ children }) {
   const resolveSession = useCallback(async (session) => {
     const currentUser = session?.user ?? null
     const branchName = currentUser?.user_metadata?.branch ?? null
+    const userFeatures = currentUser?.user_metadata?.features || {}
 
     setUser(currentUser)
     setBranch(branchName)
     clearLaundryOwnerData()
+    setFeatures(userFeatures)
 
     if (!currentUser) return
 
@@ -166,7 +171,9 @@ export function AuthProvider({ children }) {
         activeBranch,
         setActiveBranch,
         archiveBranch,
-        isLaundryOwner
+        isLaundryOwner,
+        features,
+        hasFeature: (featureName) => Boolean(features?.[featureName])
       }}
     >
       {children}

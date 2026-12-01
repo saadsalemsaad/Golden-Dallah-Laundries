@@ -26,3 +26,20 @@ export const ARABIC_MONTHS = [
   'يناير','فبراير','مارس','أبريل','مايو','يونيو',
   'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'
 ]
+
+// ── Hotel custom items registry ──────────────────────────────────────────────
+// Filled by ItemsContext so non-React helpers (Excel export, invoices, reports)
+// can resolve names of hotel-added items. Always empty for laundry accounts.
+let customItemsRegistry = []
+
+export function setCustomItemsRegistry(list) {
+  customItemsRegistry = Array.isArray(list) ? list : []
+}
+
+export function getAllItems() {
+  return [...ITEMS, ...customItemsRegistry]
+}
+
+export function getItemName(itemId) {
+  return getAllItems().find(item => item.id === itemId)?.ar || itemId
+}

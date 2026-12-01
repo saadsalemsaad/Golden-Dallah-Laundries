@@ -19,9 +19,10 @@ const laundryNavItems = [
 ]
 
 export default function DashboardLayout() {
-  const { user, branch, signOut, isLaundryOwner, activeBranch } = useAuth()
+  const { user, branch, signOut, isLaundryOwner, activeBranch, hasFeature } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const reportsEnabled = hasFeature('management_reports')
 
   // Redirect based on user type
   useEffect(() => {
@@ -38,9 +39,16 @@ export default function DashboardLayout() {
     toast.success('تم تسجيل الخروج')
   }
 
-  const currentNavItems = isLaundryOwner
-    ? (activeBranch ? laundryNavItems : laundryNavItems.slice(0, 1))
-    : navItems
+  const currentNavItems = (() => {
+    const baseItems = isLaundryOwner
+      ? (activeBranch ? laundryNavItems : laundryNavItems.slice(0, 1))
+      : navItems
+    if (!reportsEnabled || (isLaundryOwner && !activeBranch)) return baseItems
+    return [
+      ...baseItems,
+      { to: '/management-reports', icon: '📊', label: 'تحليل الإدارة' },
+    ]
+  })()
 
   return (
     <div className="min-h-screen bg-slate-50">

@@ -1,8 +1,6 @@
 import * as XLSX from 'xlsx'
-import { ITEMS, ARABIC_MONTHS } from './constants'
+import { ARABIC_MONTHS, getAllItems, getItemName } from './constants'
 
-const ITEM_NAME = {}
-ITEMS.forEach(i => { ITEM_NAME[i.id] = i.ar })
 
 const DETAIL_HEADERS = [
   'التاريخ', 'اليوم', 'اسم الصنف',
@@ -34,7 +32,7 @@ function detailRows(records, priceMap) {
       const amount = (ri.washed || 0) * price
       rows.push([
         rec.date, rec.day || '',
-        ITEM_NAME[ri.item_id] || ri.item_id,
+        getItemName(ri.item_id),
         ri.total_received       || 0,
         ri.carry                || 0,
         ri.carry_treatment      || 0,
@@ -84,7 +82,7 @@ function dayRows(records, priceMap) {
 
 function settlementRows(records, priceMap) {
   const agg = {}
-  ITEMS.forEach(i => { agg[i.id] = { ar: i.ar, washed: 0, treatment: 0, price: 0 } })
+  getAllItems().forEach(i => { agg[i.id] = { ar: i.ar, washed: 0, treatment: 0, price: 0 } })
 
   records.forEach(rec => {
     rec.record_items?.forEach(ri => {
@@ -128,7 +126,7 @@ function singleDayRows(record, priceMap) {
     const price  = priceMap[ri.item_id] ?? ri.price ?? 0
     const amount = (ri.washed || 0) * price
     rows.push([
-      ITEM_NAME[ri.item_id] || ri.item_id,
+      getItemName(ri.item_id),
       ri.total_received       || 0,
       ri.carry                || 0,
       ri.carry_treatment      || 0,

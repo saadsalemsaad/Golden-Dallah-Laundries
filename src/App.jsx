@@ -7,6 +7,7 @@ import LogPage from './pages/LogPage'
 import SettlementPage from './pages/SettlementPage'
 import PricesPage from './pages/PricesPage'
 import LaundryPage from './pages/LaundryPage'
+import ManagementReportsPage from './pages/ManagementReportsPage'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="log" element={<LogPage />} />
         <Route path="settlement" element={<SettlementPage />} />
         <Route path="prices" element={<PricesPage />} />
+        <Route path="management-reports" element={<ManagementReportsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

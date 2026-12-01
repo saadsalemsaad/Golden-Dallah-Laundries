@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ITEMS, SECTIONS } from '../lib/constants'
+import { SECTIONS } from '../lib/constants'
+import { useItems } from '../context/ItemsContext'
 import { useLaundry } from '../hooks/useLaundry'
 import { useAuth } from '../context/AuthContext'
 import { printDailyInvoice } from '../lib/dailyInvoice'
@@ -26,8 +27,14 @@ function dayNameFromDate(value) {
   return ARABIC_DAYS[dateValue.getDay()]
 }
 
-function initRows(prices = {}, carry = {}, carryTreatment = {}, isLaundryOwner = false) {
-  return ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner).map(item => ({
+// Active items + archived custom items that still carry quantities/data
+function rowItemsFor(items, allItems, keepIds = new Set()) {
+  const activeIds = new Set(items.map(item => item.id))
+  return [...items, ...allItems.filter(item => !activeIds.has(item.id) && keepIds.has(item.id))]
+}
+
+function initRows(itemList, prices = {}, carry = {}, carryTreatment = {}) {
+  return itemList.map(item => ({
     item_id:         item.id,
     ar:              item.ar,
     en:              item.en,
@@ -53,7 +60,7 @@ function hasRowActivity(row) {
 export default function EntryPage() {
   const { fetchRecord, fetchPrevRecord, fetchPrices, saveRecord, loading } = useLaundry()
   const { organization, activeBranch, isLaundryOwner } = useAuth()
-  const visibleItems = ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner)
+  const { items, allItems } = useItems()
   const location = useLocation()
 
   const [date, setDate]       = useState(today())
@@ -94,7 +101,8 @@ export default function EntryPage() {
       setClient(existing.client || '')
       setIsSaved(true)
       setSavedRecord(existing)
-      const loadedRows = ITEMS.filter(item => !item.hotelOnly || !isLaundryOwner).map(item => {
+      const keepIds = new Set(existing.record_items.map(r => r.item_id))
+      const loadedRows = rowItemsFor(items, allItems, keepIds).map(item => {
         const ri = existing.record_items.find(r => r.item_id === item.id) || {}
         return calcRow({
           item_id:         item.id,
@@ -113,9 +121,10 @@ export default function EntryPage() {
     } else {
       setIsSaved(false)
       setSavedRecord(null)
-      setRows(initRows(pm, carry, carryTreatment, isLaundryOwner).map(calcRow))
+      const keepIds = new Set([...Object.keys(carry), ...Object.keys(carryTreatment)])
+      setRows(initRows(rowItemsFor(items, allItems, keepIds), pm, carry, carryTreatment).map(calcRow))
     }
-  }, [fetchRecord, fetchPrevRecord, fetchPrices])
+  }, [fetchRecord, fetchPrevRecord, fetchPrices, items, allItems])
 
   useEffect(() => {
     const queryDate = new URLSearchParams(location.search).get('date')
@@ -264,8 +273,8 @@ export default function EntryPage() {
               className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="all">كل الأصناف</option>
               <option value="active">الأصناف التي عليها حركة فقط</option>
-              {visibleItems.filter(item => rows.some(row => row.item_id === item.id)).map(item => (
-                <option key={item.id} value={item.id}>{item.ar} - {item.en}</option>
+              {rows.map(row => (
+                <option key={row.item_id} value={row.item_id}>{row.en ? `${row.ar} - ${row.en}` : row.ar}</option>
               ))}
             </select>
           </div>
