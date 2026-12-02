@@ -114,7 +114,8 @@ export default function EntryPage() {
           new_qty:         ri.new_qty          ?? 0,
           washed:          ri.washed           ?? 0,
           for_treatment:   ri.for_treatment    ?? 0,
-          price:           ri.price ?? 0,
+          // السعر المحفوظ في السجل، وإلا السعر الحالي (مثلاً صنف أُضيف بعد حفظ اليوم)
+          price:           Number(ri.price) > 0 ? ri.price : (pm[item.id] ?? 0),
         })
       })
       setRows(loadedRows)
